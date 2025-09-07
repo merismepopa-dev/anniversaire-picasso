@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Joyeux Anniversaire Mr Picasso !</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background: #1a1a1a;
+      color: #f0f0f0;
+      margin: 0;
+      padding: 15px;
+      text-align: center;
+      overflow-x: hidden;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    /* Loader */
+    .loader {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: #1a1a1a;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 9999;
+      transition: opacity 0.5s ease-out;
+    }
+
+    .loader-spinner {
+      width: 50px;
+      height: 50px;
+      border: 5px solid rgba(255, 255, 255, 0.2);
+      border-radius: 50%;
+      border-top-color: #00e5ff;
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Effet de lumière */
+    .container::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle, rgba(0,229,255,0.1) 0%, rgba(0,0,0,0) 70%);
+      z-index: -1;
+      animation: rotateLight 20s linear infinite;
+    }
+    @keyframes rotateLight { 100% { transform: rotate(360deg); } }
+
+    #particles-js {
+      position: fixed;
+      width: 100%;
+      height: 100%;
+      top: 0;
+      left: 0;
+      z-index: -1;
+    }
+
+    .container {
+      max-width: 800px;
+      margin: 20px auto;
+      padding: 20px;
+      background-color: rgba(44, 44, 44, 0.85);
+      border-radius: 15px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(5px);
+      position: relative;
+      overflow: hidden;
+      animation: fadeIn 1.5s ease-in-out;
+    }
+
+    h1 {
+      font-size: 2.8em;
+      color: #00e5ff;
+      margin-bottom: 10px;
+      text-shadow: 0 0 5px #00e5ff, 0 0 10px #00e5ff,
+                   0 0 20px #00e5ff, 0 0 40px #ff00de,
+                   0 0 80px #ff00de;
+      animation: slideDown 1s ease-out;
+    }
+
+    h2 {
+      font-size: 1.5em;
+      color: #ffb74d;
+      border-bottom: 2px solid #ffb74d;
+      padding-bottom: 10px;
+      margin-top: 40px;
+      margin-bottom: 20px;
+    }
+
+    /* Galerie */
+    .gallery {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 15px;
+      margin-top: 30px;
+    }
+
+    .photo-container {
+      position: relative;
+      width: 150px;
+      height: 200px;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 3px solid #555;
+      flex-shrink: 0;
+      opacity: 0;
+      animation: popIn 0.5s ease-out forwards;
+    }
+    .photo-container:nth-child(1) { animation-delay: 0.3s; }
+    .photo-container:nth-child(2) { animation-delay: 0.6s; }
+    .photo-container:nth-child(3) { animation-delay: 0.9s; }
+
+    .photo-container img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.4s ease, filter 0.4s ease;
+    }
+
+    .hidden-message {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.7);
+      color: white;
+      display: flex; justify-content: center; align-items: center;
+      padding: 10px;
+      font-size: 1em;
+      font-weight: bold;
+      text-align: center;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+
+    .photo-container:hover img { transform: scale(1.1); filter: blur(3px) brightness(0.7); }
+    .photo-container:hover .hidden-message { opacity: 1; }
+
+    /* Poème */
+    .poem {
+      font-size: 1.1em;
+      line-height: 1.7;
+      background: rgba(0,0,0,0.2);
+      padding: 20px;
+      border-left: 4px solid #00e5ff;
+      border-radius: 8px;
+      text-align: left;
+      margin-top: 30px;
+      white-space: pre-wrap;
+    }
+
+    /* Audio */
+    .audio-message {
+      margin: 30px 0;
+      padding: 15px;
+      background: rgba(0,0,0,0.2);
+      border-radius: 10px;
+      border: 1px solid rgba(0,229,255,0.3);
+    }
+    
+    /* NOUVEAU : Conteneur pour les boutons audio */
+    .audio-buttons {
+        display: flex;
+        justify-content: center;
+        gap: 15px; /* Espace entre les boutons */
+        margin-top: 15px;
+    }
+
+    .play-btn {
+      background: linear-gradient(45deg, #00e5ff, #ff00de);
+      color: white;
+      border: none;
+      padding: 12px 25px;
+      border-radius: 50px;
+      font-size: 1em;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 0 10px rgba(0,229,255,0.5);
+    }
+    .play-btn:hover { transform: scale(1.05); }
+    .play-btn:disabled {
+        background: #555;
+        cursor: not-allowed;
+        box-shadow: none;
+    }
+
+    .signature {
+      margin-top: 50px;
+      font-size: 1.2em;
+      font-style: italic;
+      color: #ccc;
+    }
+
+    @keyframes fadeIn { from {opacity:0;} to {opacity:1;} }
+    @keyframes slideDown { from {transform:translateY(-50px); opacity:0;} to {transform:translateY(0); opacity:1;} }
+    @keyframes popIn {
+      0% { transform: scale(0.5); opacity: 0; }
+      70% { transform: scale(1.05); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    @media (max-width: 600px) {
+      h1 { font-size: 2em; }
+      .photo-container { width: 120px; height: 160px; }
+      .poem { font-size: 0.95em; padding: 15px; }
+      .audio-buttons { flex-direction: column; } /* Boutons l'un en dessous de l'autre sur mobile */
+    }
+  </style>
+</head>
+<body>
+  <!-- Loader -->
+  <div class="loader">
+    <div class="loader-spinner"></div>
+  </div>
+
+  <div id="particles-js"></div>
+
+  <div class="container">
+    <h1>Joyeux Anniversaire Mr Picasso !</h1>
+
+    <div class="gallery">
+      <div class="photo-container">
+        <img src="photo1.jpg" alt="Photo de Mr Picasso 1">
+        <div class="hidden-message">Le début du "duo de choc". On ne savait pas encore ce qui nous attendait !</div>
+      </div>
+      <div class="photo-container">
+        <img src="photo2.jpg" alt="Photo de Mr Picasso 2">
+        <div class="hidden-message">La classe depuis la sixième. Rien n'a changé, frérot.</div>
+      </div>
+      <div class="photo-container">
+        <img src="photo3.jpg" alt="Photo de Mr Picasso 3">
+        <div class="hidden-message">Plus qu'un ami, un frère. Pour la vie.</div>
+      </div>
+    </div>
+
+    <!-- SECTION AUDIO MISE À JOUR -->
+    <div class="audio-message">
+      <h2>Un message vocal pour toi</h2>
+      <p>Le message s'est coupé, alors écoute-le en deux parties !</p>
+      <div class="audio-buttons">
+        <button class="play-btn" id="playAudio1">🎵 Écouter Partie 1</button>
+        <button class="play-btn" id="playAudio2">🎵 Écouter Partie 2</button>
+      </div>
+      <audio id="birthdayAudio1" src="audio1.mp3"></audio>
+      <audio id="birthdayAudio2" src="audio2.mp3"></audio>
+    </div>
+
+    <h2>Un poème pour mon meilleur pote...</h2>
+    <div class="poem">
+Depuis la sixième, un autre s'est levé,
+On s'est connu dans le bruit, l'humour, la folie,
+On a ri, on s'est battu, on a joué,
+On a grandi, on a vieilli, on a été de bons amis.
+
+On a partagé les blagues, les rires, les moqueries,
+On a été le duo de choc, les harceleurs, les amis.
+On a fait rire la foule, on a fait pleurer les autres,
+On a été de bons amis, on a été de bons complices.
+
+Mais sous les blagues, les rires, les moqueries,
+Il y a la loyauté, la confiance, le respect,
+Il y a l'amitié, la fraternité, l'amour,
+Il y a la vie.
+
+Joyeux anniversaire, mon meilleur pote,
+Puisse cette nouvelle année t'apporter le meilleur,
+Plus de rires, plus de joie, plus de moments heureux,
+Puisse notre amitié grandir, grandir, grandir.
+    </div>
+
+    <p class="signature">- Ton ami pour la vie, 𝕽𝖊𝖌𝖆𝖘_𝖐𝖎𝖓𝖌 𝖉𝖙𝖍</p>
+  </div>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // Loader
+      setTimeout(() => {
+        document.querySelector('.loader').style.opacity = '0';
+        setTimeout(() => document.querySelector('.loader').style.display = 'none', 500);
+      }, 1500);
+
+      // Messages cachés accessibles aussi au clic (mobile)
+      document.querySelectorAll('.photo-container').forEach(photo => {
+        photo.addEventListener('click', () => {
+          const msg = photo.querySelector('.hidden-message');
+          msg.style.opacity = msg.style.opacity === '1' ? '0' : '1';
+        });
+      });
+
+      // --- GESTION AUDIO MISE À JOUR ---
+      const audio1 = document.getElementById('birthdayAudio1');
+      const btn1 = document.getElementById('playAudio1');
+      const audio2 = document.getElementById('birthdayAudio2');
+      const btn2 = document.getElementById('playAudio2');
+
+      // Fonction pour gérer la lecture et les confettis
+      function playAudioWithConfetti(audio, btn) {
+        // Désactive les deux boutons pour éviter les lectures simultanées
+        btn1.disabled = true;
+        btn2.disabled = true;
+        btn.textContent = 'Message en cours...';
+
+        audio.play();
+
+        // Confettis pendant la lecture
+        const duration = 4 * 1000;
+        const end = Date.now() + duration;
+        (function frame() {
+          confetti({ particleCount: 5, spread: 70, origin: { y: 0.6 } });
+          if (Date.now() < end && !audio.paused) requestAnimationFrame(frame);
+        }());
+
+        audio.onended = () => {
+          // Réactive les deux boutons à la fin
+          btn1.disabled = false;
+          btn2.disabled = false;
+          btn1.textContent = '🎵 Écouter Partie 1';
+          btn2.textContent = '🎵 Écouter Partie 2';
+        };
+      }
+
+      btn1.addEventListener('click', () => playAudioWithConfetti(audio1, btn1));
+      btn2.addEventListener('click', () => playAudioWithConfetti(audio2, btn2));
+    });
+
+    // Particules
+    particlesJS("particles-js", {
+      "particles": {
+        "number": { "value": 60, "density": { "enable": true, "value_area": 800 } },
+        "color": { "value": "#4dd0e1" },
+        "shape": { "type": "circle" },
+        "opacity": { "value": 0.5, "random": true },
+        "size": { "value": 3, "random": true },
+        "line_linked": { "enable": false },
+        "move": { "enable": true, "speed": 1, "random": true }
+      }
+    });
+  </script>
+</body>
+</html>
